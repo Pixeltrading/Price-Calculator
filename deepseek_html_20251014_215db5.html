@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Pricing Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #022073;
+            --secondary-color: #f0f0f0;
+            --text-color: #333;
+            --bg-color: #fff;
+            --card-bg: #f9f9f9;
+            --border-color: #ddd;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #4a7cff;
+            --secondary-color: #2d3748;
+            --text-color: #e2e8f0;
+            --bg-color: #1a202c;
+            --card-bg: #2d3748;
+            --border-color: #4a5568;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            direction: ltr;
+        }
+
+        body[dir="rtl"] {
+            direction: rtl;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .mode-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        .result-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .profit-highlight {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .profit-highlight .result-label,
+        .profit-highlight .result-value {
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        @media (max-width: 600px) {
+            .results {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-calculator"></i>
+                <span class="app-name">Pricing Calculator</span>
+            </div>
+            <div class="controls">
+                <button class="btn" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                    <span class="theme-text">Dark Mode</span>
+                </button>
+                <button class="btn" id="languageToggle">
+                    <i class="fas fa-language"></i>
+                    <span class="lang-text">العربية</span>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <div class="card">
+                <h2 class="title">Product Pricing Calculator</h2>
+                <p class="description">Enter the cost of your product to calculate pricing with VAT and profit margins.</p>
+                
+                <div class="mode-toggle">
+                    <div class="mode-btn active" id="autoMode">Auto Calculate</div>
+                    <div class="mode-btn" id="manualMode">Manual Profit</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="cost" class="cost-label">Product Cost</label>
+                    <input type="number" id="cost" placeholder="Enter product cost" min="0" step="0.01">
+                </div>
+                
+                <div class="input-group manual-input" style="display: none;">
+                    <label for="profitPercent" class="profit-label">Profit Percentage (%)</label>
+                    <input type="number" id="profitPercent" placeholder="Enter profit percentage" min="0" step="0.1" value="8">
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3 class="results-title">Calculation Results</h3>
+                <div class="results">
+                    <div class="result-item">
+                        <div class="result-label">Sell Price</div>
+                        <div class="result-value" id="sellPrice">0.00</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Sell Price After VAT</div>
+                        <div class="result-value" id="sellPriceVat">0.00</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Basic Price</div>
+                        <div class="result-value" id="basicPrice">0.00</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Basic Price After VAT</div>
+                        <div class="result-value" id="basicPriceVat">0.00</div>
+                    </div>
+                    <div class="result-item profit-highlight">
+                        <div class="result-label">Profit Value</div>
+                        <div class="result-value" id="profitValue">0.00</div>
+                    </div>
+                    <div class="result-item profit-highlight">
+                        <div class="result-label">Profit Percentage</div>
+                        <div class="result-value" id="profitPercentValue">0%</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p class="footer-text">Product Pricing Calculator &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const themeToggle = document.getElementById('themeToggle');
+        const languageToggle = document.getElementById('languageToggle');
+        const autoMode = document.getElementById('autoMode');
+        const manualMode = document.getElementById('manualMode');
+        const costInput = document.getElementById('cost');
+        const profitPercentInput = document.getElementById('profitPercent');
+        const manualInputGroup = document.querySelector('.manual-input');
+        
+        // Result elements
+        const sellPrice = document.getElementById('sellPrice');
+        const sellPriceVat = document.getElementById('sellPriceVat');
+        const basicPrice = document.getElementById('basicPrice');
+        const basicPriceVat = document.getElementById('basicPriceVat');
+        const profitValue = document.getElementById('profitValue');
+        const profitPercentValue = document.getElementById('profitPercentValue');
+        
+        // App state
+        let isDarkMode = false;
+        let isEnglish = true;
+        let isAutoMode = true;
+        
+        // Language content
+        const content = {
+            en: {
+                appName: "Pricing Calculator",
+                title: "Product Pricing Calculator",
+                description: "Enter the cost of your product to calculate pricing with VAT and profit margins.",
+                costLabel: "Product Cost",
+                profitLabel: "Profit Percentage (%)",
+                autoMode: "Auto Calculate",
+                manualMode: "Manual Profit",
+                sellPrice: "Sell Price",
+                sellPriceVat: "Sell Price After VAT",
+                basicPrice: "Basic Price",
+                basicPriceVat: "Basic Price After VAT",
+                profitValue: "Profit Value",
+                profitPercent: "Profit Percentage",
+                footerText: "Product Pricing Calculator © 2023",
+                themeText: "Dark Mode",
+                langText: "العربية"
+            },
+            ar: {
+                appName: "حاسبة التسعير",
+                title: "حاسبة تسعير المنتجات",
+                description: "أدخل تكلفة منتجك لحساب الأسعار مع ضريبة القيمة المضافة وهامش الربح.",
+                costLabel: "تكلفة المنتج",
+                profitLabel: "نسبة الربح (%)",
+                autoMode: "الحساب التلقائي",
+                manualMode: "الربح اليدوي",
+                sellPrice: "سعر البيع",
+                sellPriceVat: "سعر البيع بعد الضريبة",
+                basicPrice: "السعر الأساسي",
+                basicPriceVat: "السعر الأساسي بعد الضريبة",
+                profitValue: "قيمة الربح",
+                profitPercent: "نسبة الربح",
+                footerText: "حاسبة تسعير المنتجات © 2023",
+                themeText: "الوضع الداكن",
+                langText: "English"
+            }
+        };
+        
+        // Initialize the app
+        function initApp() {
+            // Set up event listeners
+            themeToggle.addEventListener('click', toggleTheme);
+            languageToggle.addEventListener('click', toggleLanguage);
+            autoMode.addEventListener('click', () => setMode(true));
+            manualMode.addEventListener('click', () => setMode(false));
+            costInput.addEventListener('input', calculatePrices);
+            profitPercentInput.addEventListener('input', calculatePrices);
+            
+            // Initial calculation
+            calculatePrices();
+        }
+        
+        // Toggle between dark and light mode
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+            
+            // Update button text
+            const themeText = document.querySelector('.theme-text');
+            themeText.textContent = isDarkMode 
+                ? (isEnglish ? content.en.themeText : content.ar.themeText)
+                : (isEnglish ? content.en.themeText : content.ar.themeText);
+                
+            // Update icon
+            const themeIcon = themeToggle.querySelector('i');
+            themeIcon.className = isDarkMode ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        
+        // Toggle between English and Arabic
+        function toggleLanguage() {
+            isEnglish = !isEnglish;
+            document.body.setAttribute('dir', isEnglish ? 'ltr' : 'rtl');
+            
+            // Update all text content
+            updateContent();
+            
+            // Update language button text
+            const langText = document.querySelector('.lang-text');
+            langText.textContent = isEnglish ? content.en.langText : content.ar.langText;
+        }
+        
+        // Update all text content based on current language
+        function updateContent() {
+            const currentContent = isEnglish ? content.en : content.ar;
+            
+            document.querySelector('.app-name').textContent = currentContent.appName;
+            document.querySelector('.title').textContent = currentContent.title;
+            document.querySelector('.description').textContent = currentContent.description;
+            document.querySelector('.cost-label').textContent = currentContent.costLabel;
+            document.querySelector('.profit-label').textContent = currentContent.profitLabel;
+            autoMode.textContent = currentContent.autoMode;
+            manualMode.textContent = currentContent.manualMode;
+            document.querySelector('.results-title').textContent = isEnglish ? "Calculation Results" : "نتائج الحساب";
+            
+            // Update result labels
+            document.querySelectorAll('.result-label')[0].textContent = currentContent.sellPrice;
+            document.querySelectorAll('.result-label')[1].textContent = currentContent.sellPriceVat;
+            document.querySelectorAll('.result-label')[2].textContent = currentContent.basicPrice;
+            document.querySelectorAll('.result-label')[3].textContent = currentContent.basicPriceVat;
+            document.querySelectorAll('.result-label')[4].textContent = currentContent.profitValue;
+            document.querySelectorAll('.result-label')[5].textContent = currentContent.profitPercent;
+            
+            document.querySelector('.footer-text').textContent = currentContent.footerText;
+            
+            // Update theme button text
+            document.querySelector('.theme-text').textContent = currentContent.themeText;
+        }
+        
+        // Set calculation mode
+        function setMode(auto) {
+            isAutoMode = auto;
+            
+            if (auto) {
+                autoMode.classList.add('active');
+                manualMode.classList.remove('active');
+                manualInputGroup.style.display = 'none';
+            } else {
+                autoMode.classList.remove('active');
+                manualMode.classList.add('active');
+                manualInputGroup.style.display = 'block';
+            }
+            
+            calculatePrices();
+        }
+        
+        // Calculate all prices based on input
+        function calculatePrices() {
+            const cost = parseFloat(costInput.value) || 0;
+            let profitPercent = 8; // Default value
+            
+            if (!isAutoMode) {
+                profitPercent = parseFloat(profitPercentInput.value) || 0;
+            }
+            
+            // Calculations based on provided formulas
+            const sellPriceAfterVAT = Math.ceil((cost * 1.15 * (1 + profitPercent/100)) / 10) * 10 - 1;
+            const sellPriceVal = sellPriceAfterVAT / 1.15;
+            const basicPriceAfterVAT = Math.ceil((sellPriceVal * 1.15 * 1.09) / 10) * 10 - 1;
+            const basicPriceVal = basicPriceAfterVAT / 1.15;
+            const profitVal = sellPriceVal - cost;
+            const profitPercentVal = cost > 0 ? (profitVal / cost) * 100 : 0;
+            
+            // Update UI with calculated values
+            sellPrice.textContent = formatCurrency(sellPriceVal);
+            sellPriceVat.textContent = formatCurrency(sellPriceAfterVAT);
+            basicPrice.textContent = formatCurrency(basicPriceVal);
+            basicPriceVat.textContent = formatCurrency(basicPriceAfterVAT);
+            profitValue.textContent = formatCurrency(profitVal);
+            profitPercentValue.textContent = `${profitPercentVal.toFixed(2)}%`;
+        }
+        
+        // Format currency values
+        function formatCurrency(value) {
+            return value.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+        
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
